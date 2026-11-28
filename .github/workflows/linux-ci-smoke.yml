@@ -1,0 +1,33 @@
+name: Linux CI runner smoke
+on: workflow_call
+permissions: {}
+
+jobs:
+  smoke:
+    name: Smoke ${{ matrix.slot }}
+    if: >-
+      github.repository_owner == 'ndx-au' &&
+      github.event.repository.private == true &&
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main'
+    runs-on:
+      group: linux-ci
+      labels: [ndx-linux, x64]
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        slot: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    steps:
+      - name: Check the runner and local tools
+        shell: bash
+        run: |
+          printf 'Running smoke checks on %s\n' "$RUNNER_NAME"
+          [[ "$RUNNER_NAME" =~ ^ci-runner-linux-ci-0[1-6]-0[12]$ ]]
+          test "$RUNNER_ARCH" = X64
+          sleep 60
+          python3 --version
+          terraform version
+          php -m | grep -x pdo_pgsql
+          docker run --rm hello-world
